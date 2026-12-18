@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" content="#ffd84a">
 <title>Mis gastos</title>
 <link rel="manifest" href="manifest.webmanifest">
@@ -70,7 +70,7 @@ h2{font-size:20px;font-weight:800;margin:26px 0 10px;line-height:1.2}
 .note{font-size:13px;color:var(--soft);text-align:center;margin:28px 0 0}
 /* sheet */
 .scrim{position:fixed;inset:0;background:rgba(10,12,15,.5);opacity:0;pointer-events:none;transition:opacity .2s;z-index:10}
-.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;background:var(--bg);border-radius:26px 26px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s cubic-bezier(.2,.8,.2,1);z-index:11;max-height:94vh;overflow:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;background:var(--bg);border-radius:26px 26px 0 0;padding:10px 18px calc(18px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s cubic-bezier(.2,.8,.2,1);z-index:11;max-height:94vh;max-height:94dvh;overflow:auto;overscroll-behavior:contain}
 .open .scrim{opacity:1;pointer-events:auto}.open .sheet{transform:none}
 .grab{width:44px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
 .sh{display:flex;justify-content:space-between;align-items:center}
@@ -82,10 +82,10 @@ h2{font-size:20px;font-weight:800;margin:26px 0 10px;line-height:1.2}
 .amt input::placeholder{color:rgba(16,20,24,.35)}
 .amt span{font-size:34px;font-weight:800}
 .chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-.chip{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:14px;font-size:12px;font-weight:700;border:2px solid transparent}
+.chip{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px;border-radius:14px;font-size:12px;font-weight:700;border:2px solid transparent;min-height:72px;white-space:nowrap}
 .chip .ico{width:38px;height:38px}
 .chip[aria-pressed=true]{border-color:var(--ink);background:var(--card)}
-.fl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin-top:14px}
+.fl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,150px);gap:10px;margin-top:14px}
 .fl input{height:50px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:16px;padding:0 14px;width:100%}
 .save{width:100%;height:56px;border-radius:16px;background:var(--ink);color:var(--bg);font-weight:800;font-size:17px;margin-top:16px}
 .del{width:100%;height:48px;border-radius:14px;color:var(--acc);font-weight:700;margin-top:8px}
@@ -133,6 +133,10 @@ h2{font-size:20px;font-weight:800;margin:26px 0 10px;line-height:1.2}
 @keyframes sIn{from{opacity:0;transform:translate(-40px,40px) scale(.85)}to{opacity:1;transform:none}}
 @keyframes eIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#splash .sc,#splash .se,#splash p{animation:none;opacity:1}}
+@media (max-width:419px){.chips{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:74px;overflow-x:auto;scroll-snap-type:x proximity;margin:0 -18px;padding:2px 18px 6px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chip{scroll-snap-align:start}}
+@media (max-width:339px){.stats{gap:6px}.stats div{padding:10px 8px}.stats b{font-size:16px}.mon b{font-size:15px}}
+@media (max-width:339px){.fl{grid-template-columns:minmax(0,1fr)}}
+@media (max-height:500px){.amt{margin:8px 0 10px;padding:4px 14px}.amt input{font-size:36px}.days{height:48px;margin-top:12px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -237,8 +241,8 @@ const CATS=[
 const CM=Object.fromEntries(CATS.map(c=>[c.k,c]));
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const eur=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'});
-const eur0=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:0});
+const eur=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',useGrouping:'always'});
+const eur0=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:0,useGrouping:'always'});
 const money=c=>eur.format(c/100);
 const pad=n=>String(n).padStart(2,'0');
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
@@ -366,7 +370,7 @@ const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 /* ---------- hoja de añadir/editar ---------- */
 let cur=null,cat='comida';
 $('chips').innerHTML=CATS.map(c=>`<button type="button" class="chip" data-k="${c.k}" aria-pressed="false">${ico(c.k)}${c.n}</button>`).join('');
-function pick(k){cat=k;document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k))}
+function pick(k,show){cat=k;document.querySelectorAll('.chip').forEach(b=>{const on=b.dataset.k===k;b.setAttribute('aria-pressed',on);if(on&&show){const c=$('chips');c.scrollLeft=Math.max(0,b.offsetLeft-c.offsetLeft-18)}})}
 function openSheet(id){
   $('toast').classList.remove('show');setMode(false);cur=id||null;const v=id?items[id]:null;
   $('stitle').textContent=v?'Editar gasto':'Nuevo gasto';
@@ -374,7 +378,7 @@ function openSheet(id){
   $('f-note').value=v?v.nota||'':'';
   const [y,m]=ym,isNow=y===now.getFullYear()&&m===now.getMonth();
   $('f-date').value=v?v.fecha:(isNow?today():monthKey(y,m)+'-01');
-  pick(v?v.cat:LS.get('gastos.lastcat','comida'));
+  pick(v?v.cat:LS.get('gastos.lastcat','comida'),true);
   $('del').hidden=!v;$('ferr').textContent='';
   document.body.classList.add('open');
   setTimeout(()=>$('f-amt').focus(),220);
