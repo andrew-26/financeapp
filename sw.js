@@ -1,5 +1,5 @@
 // Red primero: siempre la última versión; sin conexión, la copia guardada.
-const C='gastos-v1';
+const C='gastos-v2';
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(C).then(c=>c.addAll(['./','index.html','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png'])))});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{

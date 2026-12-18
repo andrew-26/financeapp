@@ -121,10 +121,23 @@ h2{font-size:20px;font-weight:800;margin:26px 0 10px;line-height:1.2}
 :root[data-theme=dark] .yrow em.p{color:#5fd39a}:root[data-theme=dark] .yrow em.n{color:#ff7a66}
 .bk{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:10px}
 .bk button,.bk label{height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);font-weight:700;font-size:14px;display:inline-flex;align-items:center;cursor:pointer;color:var(--soft)}
+
+#splash{position:fixed;inset:0;z-index:100;background:#141A2E;display:grid;place-items:center;transition:opacity .35s ease,visibility .35s}
+#splash svg{width:min(52vw,230px);height:auto;overflow:visible}
+#splash .sc{transform-box:fill-box;transform-origin:center;opacity:0;animation:sIn .5s cubic-bezier(.2,.9,.25,1.2) forwards}
+#splash .sc1{animation-delay:.05s}#splash .sc2{animation-delay:.17s}#splash .sc3{animation-delay:.29s}#splash .sc4{animation-delay:.41s}
+#splash .se{opacity:0;transform-box:fill-box;transform-origin:center;animation:eIn .35s ease-out .75s forwards}
+#splash p{position:absolute;bottom:calc(48px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;margin:0;color:#F3EFE7;font:700 17px Manrope,sans-serif;letter-spacing:.01em;opacity:0;animation:eIn .4s ease-out .8s forwards}
+#splash.out{opacity:0;visibility:hidden}
+#splash.out svg{transform:scale(1.15);transition:transform .35s ease-in}
+@keyframes sIn{from{opacity:0;transform:translate(-40px,40px) scale(.85)}to{opacity:1;transform:none}}
+@keyframes eIn{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){#splash .sc,#splash .se,#splash p{animation:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
+<div id="splash" role="presentation"><svg viewBox="66 72 380 380" aria-hidden="true"><g style="isolation:isolate" transform="translate(256 256) scale(1.08) translate(-271 -285)"><rect class="sc sc1" x="96" y="300" width="176" height="136" rx="26" fill="#2B7FA8" fill-opacity="0.92"/><rect class="sc sc2" x="154" y="245" width="176" height="136" rx="26" fill="#E8573F" fill-opacity="0.85"/><rect class="sc sc3" x="212" y="190" width="176" height="136" rx="26" fill="#F2C418" fill-opacity="0.85"/><rect class="sc sc4" x="270" y="135" width="176" height="136" rx="26" fill="#F3EFE7" fill-opacity="0.94"/><g class="se"><path d="M920 -30Q707 -30 552.0 65.5Q397 161 311.0 330.0Q225 499 220 720Q225 946 311.0 1114.5Q397 1283 552.0 1376.5Q707 1470 920 1470Q1027 1470 1125.5 1443.0Q1224 1416 1308 1362L1164 1138Q1113 1177 1049.5 1196.5Q986 1216 920 1216Q782 1216 691.5 1153.5Q601 1091 555.5 979.0Q510 867 508 720Q510 571 556.5 459.0Q603 347 694.0 285.5Q785 224 920 226Q1059 223 1166 302L1308 80Q1223 25 1123.5 -2.5Q1024 -30 920 -30ZM60 446V656H1020V446ZM60 782V992H1020V782Z" fill="#141A2E" transform="translate(400 226.70000000000005) scale(0.02933 -0.02933) translate(-684.0 -720.0)"/></g></g></svg><p>Mis gastos</p></div>
 <header class="top">
   <div class="wrap">
     <div class="mon">
@@ -473,5 +486,8 @@ const to=setTimeout(()=>{if(!live)syncNote('Guardado en este móvil. Se sincroni
 }
 </script>
 <script>if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+<script>{const sp=document.getElementById('splash'),t0=performance.now();const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const go=()=>{setTimeout(()=>{sp.classList.add('out');setTimeout(()=>sp.remove(),400)},Math.max(0,(rm?300:1650)-(performance.now()-t0)))};
+document.readyState==='complete'?go():addEventListener('load',go);setTimeout(()=>sp.isConnected&&sp.classList.add('out'),4000)}</script>
 </body>
 </html>
